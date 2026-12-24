@@ -13,7 +13,7 @@ For install the new project instance you can make.
 
 ```bash
 git clone https://github.com/papac/node-js-app
-cd node-js-app
+cd node-js-app 
 ```
 
 ### Copie the env file
