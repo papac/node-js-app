@@ -41,6 +41,12 @@ const helmet = require('helmet');
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(helmet());
+
+// Health checks, mounted before logging and session so probes stay cheap
+const health = require('./controllers/health.controller');
+app.get('/health', health.live);
+app.get('/health/ready', health.ready);
+
 app.use(assignToRequestId);
 app.use(morgan('combined', {
   stream: __logger.stream
