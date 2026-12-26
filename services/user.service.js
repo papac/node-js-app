@@ -50,8 +50,8 @@ const find = async (condition, projection = {}) => {
     if (!__helper.isObject(condition)) {
       throw new Error('userService.find: condition must be object');
     }
-    projection['__v'] = 0;
-    return await User.find(condition, projection);
+    // Copy: never mutate the caller's projection
+    return await User.find(condition, Object.assign({}, projection, { __v: 0 }));
   } catch (e) {
     throw e;
   }
@@ -69,8 +69,7 @@ const findOne = async (condition, projection = {}) => {
     if (!__helper.isObject(condition)) {
       throw new Error('userService.findOne: condition must be object');
     }
-    projection['__v'] = 0;
-    return await User.findOne(condition, projection);
+    return await User.findOne(condition, Object.assign({}, projection, { __v: 0 }));
   } catch (e) {
     throw e;
   }
@@ -83,16 +82,9 @@ const findOne = async (condition, projection = {}) => {
  * @returns {Array<Object>}
  */
 const all = async (projection = {}) => {
-  try {
-    projection['__v'] = 0;
-    let users = await User.find({}, projection);
-    return users.map(user => {
-      user.fullName = user.name + " " + user.lastname;
-      return user;
-    });
-  } catch (e) {
-    throw e;
-  }
+  // fullName is a schema virtual: a property set on the document here was
+  // dropped by toJSON and never reached the response
+  return User.find({}, Object.assign({}, projection, { __v: 0 }));
 };
 
 module.exports = {

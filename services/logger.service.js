@@ -79,7 +79,8 @@ if (__config.env !== 'production') {
 // Create the stream writing for morgan http request logger
 logger.stream = {
   write: function (message, encoding) {
-    morgan.info(message);
+    // morgan appends "\n": strip it or every access line is followed by a blank one
+    morgan.info(message.trim());
   }
 };
 

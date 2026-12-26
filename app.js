@@ -1,4 +1,8 @@
-// Optimisation of configuration loader
+// The config package reads ./config from the working directory by default:
+// pin it so the app starts from anywhere
+process.env.NODE_CONFIG_DIR = process.env.NODE_CONFIG_DIR || require('path').join(__dirname, 'config');
+
+// Optimisation of configuration loader (config/default.js loads the .env file)
 global.__config = require('config');
 global.__helper = require('./helpers');
 global.__logger = require('./services/logger.service');
@@ -6,18 +10,6 @@ global.__ = require('i18n');
 
 // Util package
 const path = require('path');
-
-// MongoDB configuration
-const mongoose = require('mongoose');
-mongoose.connect(__config.mongodb, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}, (err) => {
-  if (err) {
-    throw err;
-  }
-  __logger.info('MongoDB Connected');
-});
 
 // See: https://www.npmjs.com/package/i18n
 __.configure({
@@ -30,6 +22,11 @@ const glob = require("glob");
 const express = require('express');
 
 const app = express();
+
+// Behind a reverse proxy (TLS ended upstream), needed for secure cookies
+if (__config.trustProxy) {
+  app.set('trust proxy', 1);
+}
 
 // We load the request parse and init package
 const bodyParser = require('body-parser');
@@ -65,20 +62,13 @@ if (__config.withViewEngine) {
   app.set("views", __config.view.directory);
 }
 
-// Load application route
-glob("./routes/*.js", (error, files) => {
-  if (error) {
-    throw error;
-  }
-
-  // We load the application route
-  files.forEach(file => {
-    app.use(require(file));
-  });
-}).on('end', () => {
-  // We bind a 404 catcher
-  app.use(require('./middlewares/404.middleware.js'));
-  // app.use(require('./middlewares/error.js'));
+// Load application routes synchronously, so they are all mounted before the
+// server listens and before the 404 and error handlers
+glob.sync('routes/*.js', { cwd: __dirname }).sort().forEach(file => {
+  app.use(require(path.join(__dirname, file)));
 });
+
+app.use(require('./middlewares/404.middleware'));
+app.use(require('./middlewares/error-catcher.middleware'));
 
 module.exports = app;

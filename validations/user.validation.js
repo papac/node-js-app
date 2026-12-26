@@ -8,15 +8,18 @@ const Schema = Joi.object({
 });
 
 const create = (req, res, next) => {
-  const {
-    error
-  } = Schema.validate(req.body);
+  const { error, value } = Schema.validate(req.body);
 
-  if (__helper.isUndefined(error)) {
-    return next();
+  if (error) {
+    return res.status(422).json({
+      message: 'Invalid user data',
+      errors: error.details.map(detail => detail.message)
+    });
   }
 
-  throw new Error('Error of user data validation: ' + error.message);
+  // Keep only the validated (and type-coerced) fields
+  req.body = value;
+  return next();
 };
 
 module.exports = {

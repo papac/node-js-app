@@ -1,4 +1,5 @@
+// Used when APP_HTTPS=yes
 module.exports = {
-  key: '/path/to/the/key.pem',
-  cert: '/path/to/the/cert.pem'
+  key: process.env.SSL_KEY_PATH,
+  cert: process.env.SSL_CERT_PATH
 };

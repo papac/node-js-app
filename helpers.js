@@ -1,4 +1,5 @@
-const nodeUuid = require('node-uuid');
+// node-uuid is deprecated; Node >= 14.17 ships randomUUID
+const { randomUUID } = require('crypto');
 
 /**
  * Check if the parsed
@@ -7,7 +8,8 @@ const nodeUuid = require('node-uuid');
  * @param {*} element
  */
 const isObject = (element) => {
-  return typeof element === 'object';
+  // typeof null === 'object'
+  return element !== null && typeof element === 'object';
 };
 
 /**
@@ -61,7 +63,8 @@ const isUuid = (uuid) => {
     return false;
   }
 
-  return /([a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}){1}/.test(uuid);
+  // Anchored: an unanchored pattern accepted any string containing a uuid
+  return /^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$/.test(uuid);
 };
 
 /**
@@ -70,7 +73,7 @@ const isUuid = (uuid) => {
  * @return {String}
  */
 const uuid = () => {
-  return nodeUuid.v4();
+  return randomUUID();
 };
 
 module.exports = {

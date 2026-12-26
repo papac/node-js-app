@@ -14,25 +14,17 @@ const User = new Schema({
   description: {
     type: String,
   },
-  createdAt: {
-    type: Date,
-    default: () => {
-      return Date.now()
-    }
-  },
-  updatedAt: {
-    type: Date,
-    default: () => {
-      return Date.now()
-    }
-  },
+}, {
+  // createdAt on insert, updatedAt on every save (a default only set it once)
+  timestamps: true,
+  toJSON: { virtuals: true, versionKey: false },
+  toObject: { virtuals: true, versionKey: false }
 });
 
-// Optimise the class loader
-let modelClass;
+// Computed, never stored; serialised thanks to toJSON.virtuals
+User.virtual('fullName').get(function () {
+  return [this.name, this.lastname].filter(Boolean).join(' ');
+});
 
-if (__helper.isUndefined(modelClass)) {
-  modelClass = mongoose.model('User', User, 'users');
-}
-
-module.exports = modelClass;
+// mongoose.model() throws OverwriteModelError if called twice for one name
+module.exports = mongoose.models.User || mongoose.model('User', User, 'users');
